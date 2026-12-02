@@ -1,50 +1,79 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+Version change: unversioned scaffold -> 1.0.0
+Modified principles: initial constitution; the prior document contained only placeholders
+Added sections: Additional Constraints; Development Workflow
+Removed sections: none
+Follow-up TODOs: confirm the original ratification date
+-->
+
+# Proyectos II Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Stack Tecnológico Explícito
+La API se implementará en Python; el frontend, en Java estándar sin frameworks; y la
+base de datos utilizará SQL para esquemas y consultas. La arquitectura concreta del
+frontend queda pendiente de definición. Las nuevas dependencias o tecnologías que
+cambien estas capas requieren una enmienda a esta constitución.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Pruebas de Integración por Endpoint
+Todo endpoint nuevo MUST incluir pruebas de integración que verifiquen al menos su
+flujo exitoso y el manejo de entradas inválidas. Los cambios en endpoints existentes
+MUST mantener o actualizar sus pruebas de integración para reflejar el contrato vigente.
+Estas pruebas complementan, y no sustituyen, las pruebas unitarias.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Cobertura Mínima del 70 %
+La cobertura de pruebas del proyecto MUST ser igual o superior al 70 %, medida con la
+herramienta y el alcance configurados para el proyecto. La validación automatizada MUST
+fallar si no se alcanza el umbral; los informes de cobertura MUST permitir reproducir
+la medición.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Gestión Segura de Secretos
+Está prohibido incluir secretos reales o credenciales hardcodeados en el código,
+configuración versionada, pruebas o registros. Los secretos necesarios en ejecución
+MUST suministrarse mediante configuración externa segura; los ejemplos y pruebas usarán
+valores ficticios.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Commits Convencionales
+Los mensajes de commit MUST seguir Conventional Commits con el formato
+`<tipo>[ámbito opcional]: <descripción>`. Cada mensaje MUST usar un tipo que describa
+su propósito y una descripción clara y concisa.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+## Additional Constraints
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Python es el lenguaje de la API; Java estándar sin frameworks es el lenguaje del
+  frontend; SQL es el lenguaje de la base de datos.
+- El frontend MUST mantenerse en Java estándar sin frameworks. Cualquier cambio de
+  arquitectura o incorporación de frameworks en esa capa requiere una decisión
+  documentada y una enmienda constitucional.
+- Los contratos entre la API y el frontend, y entre la API y la base de datos, MUST
+  mantenerse coherentes con las pruebas automatizadas.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Workflow
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Cada cambio que añada un endpoint MUST incluir sus pruebas de integración en el mismo
+  cambio.
+- Antes de integrar cambios, MUST ejecutarse las pruebas pertinentes y verificarse que
+  la cobertura alcance el mínimo del 70 %.
+- La revisión MUST comprobar el cumplimiento del stack, la ausencia de secretos y el
+  formato Conventional Commits.
+- Si una regla de esta constitución no se puede satisfacer, el cambio MUST documentar
+  la excepción y obtener aprobación antes de integrarse.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Esta constitución prevalece sobre prácticas locales incompatibles. Para enmendarla,
+el cambio MUST incluir su motivación, una evaluación del impacto en el código y las
+pruebas, aprobación de los responsables del proyecto y la actualización de la versión,
+la fecha de última enmienda y este informe de impacto. Los cambios incompatibles o la
+eliminación de principios requieren un incremento MAJOR; la incorporación o ampliación
+material de principios requiere MINOR; las aclaraciones sin cambio semántico requieren
+PATCH.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Toda revisión de cambios MUST comprobar el cumplimiento de los principios y estándares
+de esta constitución. Las excepciones MUST estar justificadas y aprobadas; no pueden
+reducir de forma implícita el umbral de cobertura ni omitir pruebas de integración
+requeridas.
+
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): fecha original desconocida; confirmar con responsables | **Last Amended**: 2026-12-02
