@@ -12,7 +12,12 @@
 
 ### Session 2026-12-09
 
-- Q: ¿Quién puede consultar las recetas y administrar las listas de la compra? → A: Solo los administradores gestionan las recetas y los usuarios gestionan sus propias listas.
+- Q: ¿Quién puede consultar las recetas y administrar las listas de la compra? → A: Los usuarios consultan recetas de ejemplo y gestionan sus propias listas; la administración de recetas queda fuera de alcance.
+
+### Session 2026-12-16
+
+- Q: ¿Confirmas que la gestión de recetas por administradores queda fuera de esta funcionalidad, se conserva FR-017 y se incluyen recetas de ejemplo? → A: Sí; se retira FR-016, se conserva FR-017 y se incluyen recetas de ejemplo.
+- Q: Dado que en el repositorio no hay código de aplicación ni autenticación existente, ¿incluimos en esta funcionalidad inicio de sesión con sesión y usuarios de prueba? → A: Sí; incluir inicio de sesión con sesión y usuarios de prueba.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -70,6 +75,7 @@ Un usuario consulta sus listas y marca cada producto como comprado o pendiente.
 - ¿Qué sucede si el usuario intenta consultar o modificar una lista de otro usuario? El sistema deniega el acceso y no revela ni modifica datos ajenos.
 - ¿Qué sucede si una lista genera un estado de producto inválido? El sistema mantiene el estado anterior y solicita comprar o pendiente.
 - ¿Qué sucede si una receta deja de estar disponible después de mostrarla? La generación de la lista se bloquea y se informa al usuario.
+- ¿Qué sucede si un usuario proporciona credenciales inválidas? El sistema informa que no se pudo iniciar sesión y no establece una sesión autenticada.
 
 ## Requirements *(mandatory)*
 
@@ -90,8 +96,10 @@ Un usuario consulta sus listas y marca cada producto como comprado o pendiente.
 - **FR-013**: Una receta sin ingredientes MUST permitir generar una lista vacía sin impedir al usuario consultarla.
 - **FR-014**: El sistema MUST denegar el acceso o modificación de una lista que no pertenezca al usuario actual.
 - **FR-015**: El sistema MUST informar al usuario cuando una receta solicitada no existe o deja de estar disponible.
-- **FR-016**: Solo los administradores autorizados MUST poder crear, actualizar o eliminar recetas y sus ingredientes.
 - **FR-017**: Los usuarios consumidores MUST no poder crear, actualizar ni eliminar recetas.
+- **FR-018**: El sistema MUST incluir recetas de ejemplo disponibles para consulta y generación de listas.
+- **FR-019**: Los usuarios MUST poder autenticarse con credenciales válidas y el sistema MUST establecer una sesión autenticada.
+- **FR-020**: El sistema MUST proporcionar cuentas de prueba para validar la autenticación y las funciones asociadas a cada usuario.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -114,9 +122,9 @@ Un usuario consulta sus listas y marca cada producto como comprado o pendiente.
 
 ## Assumptions
 
-- Las recetas son consultables por los usuarios; su creación, actualización y eliminación quedan reservadas a administradores.
+- El sistema incluye recetas de ejemplo para que los usuarios puedan consultarlas y generar listas.
 - Cada usuario puede generar varias listas y solo puede gestionar las listas que le pertenecen.
 - Las cantidades se representan junto a su unidad original y deben ser mayores que cero.
 - Si varios ingredientes de una misma receta tienen el mismo nombre y unidad, la conversión o combinación queda fuera del alcance inicial y se preservan como líneas separadas.
-- La creación de recetas, la edición de ingredientes y la administración global quedan fuera del alcance de esta funcionalidad.
-- El sistema de autenticación e identidad de usuarios ya existe y proporciona el usuario actual.
+- La creación, actualización y eliminación de recetas y la administración global quedan fuera del alcance de esta funcionalidad.
+- La funcionalidad incluye inicio de sesión con sesión y cuentas de prueba; las credenciales de prueba son ficticias.
