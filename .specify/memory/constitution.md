@@ -1,8 +1,8 @@
 <!--
 Sync Impact Report
-Version change: unversioned scaffold -> 1.0.0
-Modified principles: initial constitution; the prior document contained only placeholders
-Added sections: Additional Constraints; Development Workflow
+Version change: 1.0.0 -> 2.0.0
+Modified principles: I. Stack Tecnológico Explícito (frontend: Java estándar -> HTML, CSS y JavaScript sin frameworks)
+Added sections: none
 Removed sections: none
 Follow-up TODOs: confirm the original ratification date
 -->
@@ -12,10 +12,10 @@ Follow-up TODOs: confirm the original ratification date
 ## Core Principles
 
 ### I. Stack Tecnológico Explícito
-La API se implementará en Python; el frontend, en Java estándar sin frameworks; y la
-base de datos utilizará SQL para esquemas y consultas. La arquitectura concreta del
-frontend queda pendiente de definición. Las nuevas dependencias o tecnologías que
-cambien estas capas requieren una enmienda a esta constitución.
+La API se implementará en Python; el frontend, en HTML, CSS y JavaScript sin
+frameworks; y la base de datos utilizará SQL para esquemas y consultas. Las nuevas
+dependencias o tecnologías que cambien estas capas requieren una enmienda a esta
+constitución.
 
 ### II. Pruebas de Integración por Endpoint
 Todo endpoint nuevo MUST incluir pruebas de integración que verifiquen al menos su
@@ -42,11 +42,11 @@ su propósito y una descripción clara y concisa.
 
 ## Additional Constraints
 
-- Python es el lenguaje de la API; Java estándar sin frameworks es el lenguaje del
-  frontend; SQL es el lenguaje de la base de datos.
-- El frontend MUST mantenerse en Java estándar sin frameworks. Cualquier cambio de
-  arquitectura o incorporación de frameworks en esa capa requiere una decisión
-  documentada y una enmienda constitucional.
+- Python es el lenguaje de la API; HTML, CSS y JavaScript sin frameworks son las
+  tecnologías del frontend; SQL es el lenguaje de la base de datos.
+- El frontend MUST mantenerse en HTML, CSS y JavaScript sin frameworks. Cualquier
+  cambio de arquitectura o incorporación de frameworks en esa capa requiere una
+  decisión documentada y una enmienda constitucional.
 - Los contratos entre la API y el frontend, y entre la API y la base de datos, MUST
   mantenerse coherentes con las pruebas automatizadas.
 
@@ -76,4 +76,4 @@ de esta constitución. Las excepciones MUST estar justificadas y aprobadas; no p
 reducir de forma implícita el umbral de cobertura ni omitir pruebas de integración
 requeridas.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): fecha original desconocida; confirmar con responsables | **Last Amended**: 2026-12-02
+**Version**: 2.0.0 | **Ratified**: TODO(RATIFICATION_DATE): fecha original desconocida; confirmar con responsables | **Last Amended**: 2026-12-16
