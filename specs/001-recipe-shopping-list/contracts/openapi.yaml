@@ -1,0 +1,284 @@
+openapi: 3.1.0
+info:
+  title: Recipe Shopping Lists API
+  version: 1.0.0
+  description: Local API for public recipe reading and authenticated shopping lists.
+servers:
+  - url: http://localhost:8000
+security: []
+paths:
+  /auth/login:
+    post:
+      summary: Start a browser session with username and password form fields.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+      responses:
+        "303":
+          description: Login succeeded; a signed session cookie is set and the browser is redirected.
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        "401":
+          description: Credentials were not accepted; no authenticated session is created.
+        "422":
+          description: Required form input is missing or invalid.
+
+  /recipes:
+    get:
+      summary: List available recipes; public.
+      responses:
+        "200":
+          description: Available recipe summaries.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecipeSummary"
+
+  /recipes/{recipe_id}:
+    get:
+      summary: Read a recipe and its ingredients; public.
+      parameters:
+        - $ref: "#/components/parameters/RecipeId"
+      responses:
+        "200":
+          description: Recipe details.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Recipe"
+        "404":
+          description: Recipe does not exist or is unavailable.
+        "422":
+          description: Invalid recipe identifier.
+
+  /recipes/{recipe_id}/ingredients:
+    get:
+      summary: Read a recipe's ingredients independently; public.
+      parameters:
+        - $ref: "#/components/parameters/RecipeId"
+      responses:
+        "200":
+          description: Ingredient lines in the recipe.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Ingredient"
+        "404":
+          description: Recipe does not exist or is unavailable.
+        "422":
+          description: Invalid recipe identifier.
+
+  /shopping-lists:
+    get:
+      summary: List only the authenticated user's shopping lists.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Lists owned by the current user.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ShoppingListSummary"
+        "401":
+          description: Authentication is required.
+    post:
+      summary: Generate a shopping list from an available recipe.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipe_id]
+              properties:
+                recipe_id:
+                  type: integer
+                  minimum: 1
+      responses:
+        "201":
+          description: List created; one pending item per ingredient, or no items for an empty recipe.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingList"
+        "401":
+          description: Authentication is required.
+        "404":
+          description: Recipe does not exist.
+        "409":
+          description: Recipe is no longer available.
+        "422":
+          description: Invalid request data.
+
+  /shopping-lists/{list_id}:
+    get:
+      summary: Read one owned list and its items.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/ListId"
+      responses:
+        "200":
+          description: List and its items.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingList"
+        "401":
+          description: Authentication is required.
+        "404":
+          description: List does not exist or is not owned by the current user.
+        "422":
+          description: Invalid list identifier.
+
+  /shopping-lists/{list_id}/items/{item_id}:
+    patch:
+      summary: Change the status of an item in an owned list.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/ListId"
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [pendiente, comprado]
+      responses:
+        "200":
+          description: Item status updated and persisted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShoppingItem"
+        "401":
+          description: Authentication is required.
+        "404":
+          description: List or item does not exist or is not owned by the current user.
+        "422":
+          description: Invalid identifier or status; previous status remains unchanged.
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  parameters:
+    RecipeId:
+      name: recipe_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    ListId:
+      name: list_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+  schemas:
+    RecipeSummary:
+      type: object
+      required: [id, name, description]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+    Recipe:
+      allOf:
+        - $ref: "#/components/schemas/RecipeSummary"
+        - type: object
+          required: [ingredients]
+          properties:
+            ingredients:
+              type: array
+              items:
+                $ref: "#/components/schemas/Ingredient"
+    Ingredient:
+      type: object
+      required: [id, name, quantity, unit]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+        unit:
+          type: string
+    ShoppingItem:
+      type: object
+      required: [id, name, quantity, unit, status]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        quantity:
+          type: number
+          exclusiveMinimum: 0
+        unit:
+          type: string
+        status:
+          type: string
+          enum: [pendiente, comprado]
+    ShoppingListSummary:
+      type: object
+      required: [id, recipe_id, created_at]
+      properties:
+        id:
+          type: integer
+        recipe_id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+    ShoppingList:
+      allOf:
+        - $ref: "#/components/schemas/ShoppingListSummary"
+        - type: object
+          required: [items]
+          properties:
+            items:
+              type: array
+              items:
+                $ref: "#/components/schemas/ShoppingItem"

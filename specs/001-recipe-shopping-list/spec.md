@@ -18,6 +18,7 @@
 
 - Q: ¿Confirmas que la gestión de recetas por administradores queda fuera de esta funcionalidad, se conserva FR-017 y se incluyen recetas de ejemplo? → A: Sí; se retira FR-016, se conserva FR-017 y se incluyen recetas de ejemplo.
 - Q: Dado que en el repositorio no hay código de aplicación ni autenticación existente, ¿incluimos en esta funcionalidad inicio de sesión con sesión y usuarios de prueba? → A: Sí; incluir inicio de sesión con sesión y usuarios de prueba.
+- Q: ¿La consulta de recetas de ejemplo debe estar disponible sin iniciar sesión, o solo después del login? → A: Las recetas son públicas; se requiere iniciar sesión para crear o consultar listas.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -31,7 +32,7 @@ Un usuario consulta una receta para revisar su nombre, descripción e ingredient
 
 **Acceptance Scenarios**:
 
-1. **Given** existe una receta publicada, **When** el usuario la abre, **Then** el sistema muestra su nombre, descripción y todos sus ingredientes.
+1. **Given** existe una receta publicada y el visitante no ha iniciado sesión, **When** abre la receta, **Then** el sistema muestra su nombre, descripción y todos sus ingredientes.
 2. **Given** no existe una receta con el identificador solicitado, **When** el usuario intenta abrirla, **Then** el sistema informa que la receta no está disponible.
 
 ---
@@ -81,7 +82,7 @@ Un usuario consulta sus listas y marca cada producto como comprado o pendiente.
 
 ### Functional Requirements
 
-- **FR-001**: Los usuarios MUST poder consultar el nombre, la descripción y los ingredientes de una receta.
+- **FR-001**: El sistema MUST permitir a usuarios autenticados y no autenticados consultar el nombre, la descripción y los ingredientes de una receta.
 - **FR-002**: Cada receta MUST contener un nombre, una descripción y una lista de ingredientes.
 - **FR-003**: Cada ingrediente de una receta MUST incluir su nombre, cantidad y unidad.
 - **FR-004**: Los usuarios MUST poder consultar los ingredientes de una receta de forma independiente de la receta completa.

@@ -1,113 +1,120 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Recipe Shopping Lists
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `001-recipe-shopping-list` | **Date**: 2026-12-16 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification and technical decisions in [docs/decisiones.md](../../docs/decisiones.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Deliver public, read-only recipe browsing and authenticated, per-user shopping lists
+with persistent purchased/pending states. Use a local FastAPI application serving a
+plain HTML/CSS/JavaScript frontend, PostgreSQL with explicit SQL, form-based login
+with a signed session cookie, pytest/Testcontainers, and a 70% backend coverage gate.
+Recipe administration and real-time updates are out of scope.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: Python 3.14.7 (available in the workspace virtual environment)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: FastAPI, Uvicorn, Starlette SessionMiddleware,
+`python-multipart` for HTML form parsing, `itsdangerous` for signed sessions, Psycopg 3
+for PostgreSQL, and `pwdlib[argon2]` for password hashing. Tests use pytest, HTTPX
+(FastAPI TestClient), Testcontainers, and coverage.py. Frontend uses browser-native
+HTML, CSS, and JavaScript only.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: PostgreSQL in Docker Compose; schema and sample recipe data are SQL files.
+Application queries use parameterized SQL through Psycopg 3; no ORM or migration
+framework is introduced.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: pytest unit and endpoint integration tests through FastAPI TestClient;
+Testcontainers-managed PostgreSQL; coverage.py with a 70% fail-under threshold for
+`backend/app`.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Local development/demo in a browser, with the API run locally and
+PostgreSQL run in Docker Compose.
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: Web application (single FastAPI app and static browser frontend)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: No latency or throughput SLA is specified. Preserve the
+measurable functional outcomes in the feature specification.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Local-only deployment; no real-time updates; session secret and
+database credentials come from environment variables; recipe reads are public and
+shopping-list operations require authentication; integration tests precede endpoint
+implementation. Endpoints with request inputs cover success and invalid input; the
+input-free public recipe collection covers populated and empty results.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: Local academic demo with fictional test accounts and sample recipes.
+No user-volume, concurrent-load, or production-availability target is specified.
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+**Pre-design gate: PASS**
+
+- Python API, plain HTML/CSS/JavaScript frontend, and SQL database comply with the
+  amended stack principle.
+- Each endpoint will have integration tests written before implementation. Tests cover
+  success and invalid input where inputs exist; the input-free recipe collection also
+  covers an empty result. Unit tests supplement endpoint tests.
+- Coverage is configured to fail below 70%.
+- Runtime secrets are supplied through environment variables; example/test credentials
+  are fictional.
+- Commit messages use Conventional Commits.
+
+**Post-design gate: PASS**. The design adds no frontend framework, ORM, real-time
+service, external identity provider, or deployment platform.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/001-recipe-shopping-list/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/openapi.yaml
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
+compose.yaml
+.env.example
+.coveragerc
+pytest.ini
+database/
+├── schema.sql
+└── seed.sql
 backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
+├── requirements.txt
+├── app/
+│   ├── main.py
+│   ├── config.py
+│   ├── database.py
+│   ├── security.py
+│   ├── seed_demo_users.py
+│   ├── api/
+│   │   ├── auth.py
+│   │   ├── recipes.py
+│   │   └── shopping_lists.py
 │   └── services/
+│       └── shopping_lists.py
 └── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+    ├── conftest.py
+    ├── unit/
+    └── integration/
+frontend/
+├── index.html
+├── styles.css
+└── app.js
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+**Structure Decision**: A small two-part web application. FastAPI serves both API
+routes and the static frontend from the same origin. SQL schema and sample recipes
+remain in `database/`; endpoint tests use Testcontainers, while unit tests target
+Python logic under `backend/app/`. No separate frontend build system is needed.
